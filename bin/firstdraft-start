@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+case ${1:-} in
+  codex-cloud|claude-cloud) provider=$1 ;;
+  *) echo 'Usage: bash bin/firstdraft-start codex-cloud|claude-cloud' >&2; exit 2 ;;
+esac
+[[ $# == 1 && $(uname -s) == Linux ]] || { echo 'Run this in the selected Linux cloud workspace.' >&2; exit 2; }
+cd "$(git rev-parse --show-toplevel)"
+kit=$(mktemp -d /tmp/firstdraft-kit.XXXXXXXX)
+trap 'rm -rf -- "$kit"' EXIT
+repo=https://github.com/firstdraft/fd-workshop-setup
+if ref=$(GIT_TERMINAL_PROMPT=0 git ls-remote "$repo" refs/heads/main) && [[ -n "$ref" ]]; then
+  read -r revision _ <<<"$ref"
+else
+  curl --proto '=https' --retry 2 --max-time 30 -fsS "$repo/commit/main.patch" -o "$kit/head.patch"
+  read -r _ revision _ < "$kit/head.patch"
+fi
+[[ $revision =~ ^[a-f0-9]{40}$ ]] || { echo 'Could not identify the workshop kit revision.' >&2; exit 1; }
+source_url="https://raw.githubusercontent.com/firstdraft/fd-workshop-setup/$revision/$provider"
+for file in START.md begin prepare db; do
+  curl --proto '=https' --retry 2 --max-time 60 -fsS "$source_url/$file" -o "$kit/$file"
+done
+run=$(bash "$kit/begin")
+exec 9>"$run/starter-prepare.lock"
+flock 9
+if [[ ! -s "$run/START.md" ]]; then
+  install -m 600 "$kit/START.md" "$run/START.md"
+fi
+printf 'First Draft runtime: %s\nRead %s/START.md now.\n' "$run" "$run"
+if [[ ! -f "$run/activate" ]]; then
+  printf 'Preparing the cloud computer. Log: %s/prepare.log\n' "$run"
+  bash "$run/prepare" >>"$run/prepare.log" 2>&1 || {
+    printf 'Preparation failed. Read %s/prepare.log and retry in this runtime.\n' "$run" >&2
+    exit 1
+  }
+fi
+printf 'Cloud tools are ready. Runtime: %s\n' "$run"
