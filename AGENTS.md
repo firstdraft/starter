@@ -1,5 +1,8 @@
 # Begin the First Draft interview
 
+These instructions apply before Compile. If you found this file in `.firstdraft/design/`, follow the
+compiled application's root `AGENTS.md` to continue work.
+
 Work in this repository. Ask about the last time the learner's problem came up, or follow up on
 what they already told you. Keep talking during setup and sign-in.
 

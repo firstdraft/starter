@@ -3,7 +3,8 @@
 This repository is where you and your coding agent will keep your app.
 
 1. Open this repository in Claude Code on the web or use a Codex Cloud chat with access to it.
-   If Codex opens without a repository selected, give it this repository's GitHub URL.
+   If Codex opens without a repository selected, tell it, “Open my repository at GITHUB-URL and
+   follow its AGENTS.md.” Replace GITHUB-URL with the address of this page.
 2. Tell the agent what you want to improve. For example, “Our school newspaper keeps losing
    story tips. Can you help us follow up on them?”
 3. Keep talking while your agent prepares the cloud computer. When it gives you a First Draft
